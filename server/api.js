@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
+import net from 'node:net';
 import express from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { config } from './config.js';
 import { trackers } from './db.js';
 
@@ -55,11 +56,22 @@ function authorized(req, row) {
 const ID_RE = /^[A-Za-z0-9]{10}$/;
 
 const limitMessage = { error: 'Even rustig aan! Probeer het later nog eens.' };
+// Behind Cloudflare Tunnel every request arrives from the cloudflared pod, so
+// rate limit on the visitor IP that Cloudflare puts in CF-Connecting-IP.
+// Only enable this when the app is reachable exclusively through Cloudflare
+// (or a trusted LAN): anyone else could set the header themselves.
+function clientIp(req) {
+  const cf = config.trustCfConnectingIp && req.get('cf-connecting-ip');
+  return cf && net.isIP(cf) ? cf : req.ip;
+}
+// ipKeyGenerator groups IPv6 addresses per /56, so one user can't rotate through a subnet.
+const keyGenerator = (req) => ipKeyGenerator(clientIp(req));
 const apiLimiter = rateLimit({
   windowMs: 15 * 60_000,
   limit: config.rateLimit.apiPer15Min,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator,
   message: limitMessage,
 });
 const createLimiter = rateLimit({
@@ -67,6 +79,7 @@ const createLimiter = rateLimit({
   limit: config.rateLimit.createPerHour,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator,
   message: { error: 'Je hebt al veel Sint-links gemaakt. Probeer het over een uurtje nog eens.' },
 });
 

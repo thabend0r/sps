@@ -33,6 +33,7 @@ Open http://localhost:8080.
 | `PORT`                       | `3000`                          | HTTP port                                          |
 | `DATA_DIR`                   | `./data` (`/data` in container) | Folder for the SQLite database                     |
 | `TRUST_PROXY`                | `false`                         | Number of reverse proxies in front (Traefik: `1`)  |
+| `TRUST_CF_CONNECTING_IP`     | `false`                         | Use Cloudflare's `CF-Connecting-IP` as client IP   |
 | `RATE_LIMIT_CREATE_PER_HOUR` | `10`                            | New links per IP per hour                          |
 | `RATE_LIMIT_API_PER_15MIN`   | `300`                           | API calls per IP per 15 minutes                    |
 

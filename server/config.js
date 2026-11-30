@@ -23,6 +23,8 @@ export const config = {
   dataDir: path.resolve(process.env.DATA_DIR ?? './data'),
   isProduction: process.env.NODE_ENV === 'production',
   trustProxy: trustProxy(),
+  // Use Cloudflare's CF-Connecting-IP header as the client IP (Cloudflare Tunnel).
+  trustCfConnectingIp: process.env.TRUST_CF_CONNECTING_IP === 'true',
   rateLimit: {
     createPerHour: int('RATE_LIMIT_CREATE_PER_HOUR', 10), // new links per IP
     apiPer15Min: int('RATE_LIMIT_API_PER_15MIN', 300),    // all API calls per IP
